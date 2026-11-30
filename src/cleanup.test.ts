@@ -100,6 +100,41 @@ test("cleanup profile omits audio-track references without touching listening or
   assert.equal(result.cleanup?.removed.audio, 3);
 });
 
+test("cleanup profile removes Additional Materials and Audio Tracks sections with their list items", () => {
+  const result = formatLessonPlan(`# Lesson Title
+Extreme Environments
+
+Standards
+ELA.8.C.3.1 - Use standard English grammar.
+
+Pages / Materials
+- Student Book, pp. 85-86
+- Video 5.1
+
+Students do not need additional materials for the discussion.
+
+Additional Materials
+- Previously distributed verb infographic
+- Student notebooks
+
+Audio Tracks
+- 5.5 - Speaking expressions
+- Workbook 5.2 - Listening practice
+
+ESOL Strategies
+- ESOL.A2 - Modeling`, PROFILE);
+
+  assert.doesNotMatch(
+    result.html,
+    /<strong>Additional Materials<\/strong>|verb infographic|Student notebooks|Audio Tracks|5\.5|Workbook 5\.2/i,
+  );
+  assert.match(result.html, /<li>Student Book, pp\. 85-86<\/li><li>Video 5\.1<\/li>/);
+  assert.match(result.html, /Students do not need additional materials for the discussion\./);
+  assert.match(result.html, /<strong>ESOL Strategies<\/strong>/);
+  assert.equal(result.cleanup?.removed.additionalMaterials, 3);
+  assert.equal(result.cleanup?.removed.audio, 3);
+});
+
 test("cleanup profile removes non-Expected answer scaffolds and their answer lists", () => {
   const result = formatLessonPlan(PACKAGED_LESSON, PROFILE);
 

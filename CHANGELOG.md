@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.2.4 - 2026-11-29
+
+### Improved
+
+- The opt-in `hernan-planbook` cleanup profile now removes an entire labeled `Additional Materials` section and its list items.
+- Labeled `Audio Tracks`, `Audio Files`, and `Audio Recordings` sections are now removed with their list items, preventing orphaned numbered track descriptions after the section heading is omitted.
+- Required `Materials` and `Pages / Materials` sections, video activities, active-listening language, and ordinary narrative uses of `additional` remain unchanged.
+- The cleanup report now includes an `additionalMaterials` removal count.
+
+### Documented
+
+- Updated the README, Codex installation guide, agent handoff, bundled lesson-entry skill, tool description, and output schema with the standing section-removal behavior.
+
+### Verified
+
+- Added a synthetic regression covering required materials, video preservation, ordinary `additional` wording, full `Additional Materials` removal, full `Audio Tracks` removal, ESOL strategy preservation, and cleanup counts. No live lesson content is used in the fixture.
+- Ran all 67 automated tests, `npm pack --dry-run` with an isolated cache, `git diff --check`, bundled skill validation, and an MCP stdio smoke test reporting v2.2.4. The synthetic MCP dry run removed two additional-materials items and two audio items while preserving `Pages / Materials` and `ESOL Strategies`.
+- A privacy-safe dry run of the user-supplied source removed five additional-material items and seven audio items, preserved the title and required book/workbook/ESOL sections, and reported no excluded content remaining. No lesson text was printed or committed.
+
 ## 2.2.3 - 2026-11-20
 
 ### Fixed

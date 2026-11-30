@@ -10,6 +10,8 @@ const PACKAGING_LINE = /^(?:word\s+worksheets?|(?:i|we)\s+(?:created|made|prepar
 const PAGE_COUNT = /^\d+\s+(?:printable\s+)?pages?\.?$/i;
 const PREAMBLE_METADATA = /^(?:class|course|textbook)\s*:\s*\S.*$/i;
 const OPTIONAL_LABEL = /(?:^optional\b|\((?:optional)\)|\[(?:optional)\])/i;
+const ADDITIONAL_MATERIALS_LABEL = /^additional\s+materials\s*:?$/i;
+const AUDIO_SECTION_LABEL = /^audio\s+(?:tracks?|files?|recordings?)\s*:?$/i;
 const AUDIO_REFERENCE = /\b(?:audio\s+(?:track|file|clip|recording|cd)s?\b|(?:audio\s+)?track\s+\d+(?:[.:]\d+)*\b|cd\s*\d+\b|audio\s+\d+(?:\.\d+)*\b|(?:play|listen\s+to)\s+(?:the\s+)?audio\b|^audio\s*:)/i;
 const AUDIO_PARENTHETICAL = /\s*\([^()]*\b(?:audio|track\s+\d|cd\s*\d)[^()]*\)/giu;
 const ANSWER_SCAFFOLD = /(?:^|(?<=^\s*(?:[*•-]|\d+[.)])\s+)|(?<=[.!?)]\s))(?:(?:possible|sample|suggested|model|target)\s+(?:answers?|responses?)|answers?(?:\s+key)?|look\s+for)\s*:/i;
@@ -164,6 +166,43 @@ function removeOptionalContent(lines: string[], report: CleanupReport, isBoundar
   return output;
 }
 
+function removeLabeledListSection(
+  lines: string[],
+  label: RegExp,
+  isBoundary: CleanupBoundary,
+  onRemoved: (count: number) => void,
+): string[] {
+  const output: string[] = [];
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const rawLine = lines[index] ?? "";
+    if (!label.test(withoutListMarker(rawLine))) {
+      output.push(rawLine);
+      continue;
+    }
+
+    let removed = 1;
+    let next = index + 1;
+    for (; next < lines.length; next += 1) {
+      const candidate = lines[next] ?? "";
+      if (isBlank(candidate)) continue;
+      if (
+        /^#{1,6}\s+/u.test(candidate.trim())
+        || isBoundary(candidate)
+        || ADDITIONAL_MATERIALS_LABEL.test(withoutListMarker(candidate))
+        || AUDIO_SECTION_LABEL.test(withoutListMarker(candidate))
+      ) break;
+      if (!isListItem(candidate)) break;
+      removed += 1;
+    }
+    while (next > index + 1 && isBlank(lines[next - 1] ?? "")) next -= 1;
+    onRemoved(removed);
+    index = next - 1;
+  }
+
+  return output;
+}
+
 function removeAudioReferences(lines: string[], report: CleanupReport): string[] {
   const output: string[] = [];
 
@@ -198,13 +237,26 @@ export function applyCleanupProfile(
 
   const report: CleanupReport = {
     profile,
-    removed: { packaging: 0, metadata: 0, optional: 0, audio: 0, answerScaffolds: 0 },
+    removed: {
+      packaging: 0,
+      metadata: 0,
+      optional: 0,
+      additionalMaterials: 0,
+      audio: 0,
+      answerScaffolds: 0,
+    },
     demotedCues: 0,
   };
 
   let cleaned = removePackaging(lines, report);
   cleaned = removePreambleMetadata(cleaned, report, isBoundary);
   cleaned = removeOptionalContent(cleaned, report, isBoundary);
+  cleaned = removeLabeledListSection(cleaned, ADDITIONAL_MATERIALS_LABEL, isBoundary, (count) => {
+    report.removed.additionalMaterials += count;
+  });
+  cleaned = removeLabeledListSection(cleaned, AUDIO_SECTION_LABEL, isBoundary, (count) => {
+    report.removed.audio += count;
+  });
   cleaned = removeAudioReferences(cleaned, report);
   cleaned = removeLabeledGuidance(cleaned, ANSWER_SCAFFOLD, (count) => {
     report.removed.answerScaffolds += count;

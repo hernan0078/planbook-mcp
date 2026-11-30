@@ -191,6 +191,12 @@ schema loaded.
 Starting in v2.2.3, `Pages and Materials` and `Differentiation and ...`
 section headers render bold.
 
+Starting in v2.2.4, Hernan's cleanup profile removes entire labeled
+`Additional Materials` and `Audio Tracks` / `Audio Files` / `Audio Recordings`
+sections with their list items. Required `Materials`, `Pages / Materials`, video
+activities, active-listening language, and ordinary narrative uses of
+`additional` remain unchanged.
+
 Starting in v2.2.2, parenthesized Expected answers are removed with their
 parentheses, and `Lesson Timeline - Exactly 50 Minutes` renders as a bold
 header instead of an Agenda bullet.

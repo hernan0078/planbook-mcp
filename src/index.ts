@@ -66,6 +66,7 @@ const upsertOutput = z.object({
       packaging: z.number(),
       metadata: z.number(),
       optional: z.number(),
+      additionalMaterials: z.number(),
       audio: z.number(),
       answerScaffolds: z.number(),
     }),
@@ -89,7 +90,7 @@ server.registerTool(
       verify: z.boolean().default(true).describe("Read the lesson back after saving"),
       dryRun: z.boolean().default(false).describe("Format and validate without contacting Planbook"),
       cleanupProfile: z.enum(CLEANUP_PROFILES).optional()
-        .describe("Opt-in source cleanup; omit for unchanged formatting. hernan-planbook removes export packaging, preamble Class/Textbook lines, optional sections, audio-track references, and answer scaffolds"),
+        .describe("Opt-in source cleanup; omit for unchanged formatting. hernan-planbook removes export packaging, preamble Class/Textbook lines, optional sections, Additional Materials sections, audio-track sections/references, and answer scaffolds"),
     }),
     outputSchema: upsertOutput,
     annotations: {

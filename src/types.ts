@@ -30,6 +30,7 @@ export type CleanupReport = {
     packaging: number;
     metadata: number;
     optional: number;
+    additionalMaterials: number;
     audio: number;
     answerScaffolds: number;
   };

@@ -35,7 +35,7 @@ Call `upsert_lesson` with:
 - `period`: a number or label such as `3` or `P3`
 - `lessonPlan`: the complete lesson source after the user's standing semantic cleanup and organization preferences
 - `title`: only when the raw plan has no `Lesson Title` block
-- `cleanupProfile: "hernan-planbook"`: for Hernan Rosario's lessons, so export packaging, preamble `Class:`/`Textbook:` lines, optional sections, audio-track references, and non-`Expected:` answer scaffolds are removed deterministically and ordinary cues inside timed sections are not over-promoted to bold headings. Omit it for other users unless they ask for the same cleanup.
+- `cleanupProfile: "hernan-planbook"`: always use it for Hernan Rosario's lessons so export packaging, preamble `Class:`/`Textbook:` lines, optional sections, labeled `Additional Materials` sections, audio-track sections/references, and non-`Expected:` answer scaffolds are removed deterministically and ordinary cues inside timed sections are not over-promoted to bold headings. Omit it for other users unless they ask for the same cleanup.
 
 Defaults already match normal operation:
 
@@ -208,7 +208,7 @@ reconstruct removed content.
 - title and lesson ID when available
 - `verified`
 - heading, bullet, and HTML character counts on dry runs only
-- `cleanup` when a cleanup profile was used: the profile name, removed counts for `packaging`, `metadata`, `optional`, `audio`, and `answerScaffolds`, and the number of `demotedCues`
+- `cleanup` when a cleanup profile was used: the profile name, removed counts for `packaging`, `metadata`, `optional`, `additionalMaterials`, `audio`, and `answerScaffolds`, and the number of `demotedCues`
 
 Do not echo the full lesson plan back to the user after a successful save. A
 confirmation with title, date, period, action, and verification state is enough.
